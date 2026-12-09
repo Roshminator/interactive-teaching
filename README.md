@@ -6,8 +6,9 @@ Original interactive programming examples by Ayman R. Mohammed, built from gener
 - `trace-a-loop.html`: step through three Python loops and watch memory change
 - `find-the-bug.html`: six short Python programs with one faulty line each
 - `sort-it.html`: bubble, selection and insertion sort, step by step
-- `queue-simulation.html`: a coffee shop queue with random arrivals
-- `darts-pi.html`: a Monte Carlo estimate of pi
+- `led-lab.html`: a simulated lab board, programmed with real code and checked against a timing diagram
+- `condition-lab.html`: five devices, each controlled by one if condition the student writes
 - `robot-maze.html`: a five-level game on sequences and loops
+- `line-order.html`: a game of ordering and indenting shuffled Python programs
 
 Each page is a single self-contained file. `index.html` lists them.

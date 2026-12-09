@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulation: write the condition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#102A33;--ink2:#3E5660;--mut:#63767E;--line:#DCE4E7;--bg:#F8FAFB;--teal:#2A9BC4;--amb:#F5B700;--grn:#1F8A5B;--grn-s:#E3F2EA;--red:#B3352F;--red-s:#F9E5E3;--sans:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Fira Code",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--sans)}
+.top{background:var(--ink);color:#fff;padding:18px 22px}
+.top .in{max-width:1080px;margin:0 auto}
+.top a{color:#7FD3EE;text-decoration:none;font-weight:600;font-size:.9rem}
+.top h1{margin:6px 0 4px;font-size:1.9rem;line-height:1.15;font-weight:800}
+.top p{margin:0;color:#C5D8DF}
+main{max-width:1080px;margin:0 auto;padding:22px}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.lv{font:600 .95rem var(--sans);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--ink)}
+.lv b{color:var(--grn);margin-left:6px}
+.lv.on{background:var(--ink);color:#fff;border-color:var(--ink)}.lv.on b{color:#7CE0AE}
+.grid2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{margin:0 0 10px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.card h2.sp{margin-top:18px}
+.rule{margin:0 0 4px;font-size:1.05rem}
+code{font:500 .88em var(--mono);background:#EEF3F5;border-radius:5px;padding:2px 6px;white-space:nowrap}
+.in-row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.in-row .lab{flex:1;color:var(--ink2);font-size:.95rem}
+.in-row .val{font:600 .95rem var(--mono);min-width:3.4em;text-align:right}
+.in-row input[type=checkbox]{appearance:none;-webkit-appearance:none;width:46px;height:26px;border-radius:13px;background:#C6D2D7;position:relative;cursor:pointer;flex:none;margin:0;transition:background .15s}
+.in-row input[type=checkbox]::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .15s}
+.in-row input[type=checkbox]:checked{background:var(--teal)}
+.in-row input[type=checkbox]:checked::after{transform:translateX(20px)}
+.in-row input[type=range]{flex:1.4;accent-color:var(--teal)}
+input:focus-visible,.btn:focus-visible,.lv:focus-visible,.chip:focus-visible,tr:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.dev{display:flex;align-items:center;gap:18px;margin-top:16px;padding:14px;border-radius:12px;background:#0F2A33;color:#fff}
+.lamp{width:74px;height:74px;border-radius:50%;background:#2B444D;flex:none;display:flex;align-items:center;justify-content:center;font:700 .8rem var(--mono);color:#8FA5AD;transition:background .15s,box-shadow .15s}
+.lamp.on{background:#FFC928;color:var(--ink);box-shadow:0 0 30px 8px rgba(255,201,40,.55)}
+.dev .nm{font-weight:700;font-size:1.05rem}
+.dev .st{color:#C5D8DF;font-size:.95rem}
+.dev .st b{color:#fff}
+.dev .st .bad{color:#FF9A92}.dev .st .good{color:#7CE0AE}
+.prog{background:#0F2A33;color:#EAF4F7;border-radius:10px;padding:14px 16px;font:500 16px/2 var(--mono);overflow-x:auto}
+.prog .kw{color:#7FD3EE}
+.prog .ln{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.prog .iw{display:flex;flex:1;gap:8px;align-items:center}
+.prog input{flex:1;min-width:8em;font:500 16px var(--mono);background:#fff;color:var(--ink);border:2px solid var(--amb);border-radius:7px;padding:6px 10px}
+.vars{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:.9rem;color:var(--ink2)}
+.chip{font:600 .85rem var(--mono);background:#EEF3F5;color:var(--ink);border:1.5px solid var(--line);border-radius:7px;padding:4px 9px;cursor:pointer}
+.live{min-height:1.6em;margin-top:8px;font-size:.92rem;color:var(--red)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.btn{font:700 1rem var(--sans);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:9px 14px;cursor:pointer}
+.btn.p{background:var(--ink);color:#fff}
+#table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem}
+th{text-align:left;font:600 .75rem var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:5px 8px;border-bottom:2px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:.88rem}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:#F1F6F8}
+tr.f td{background:var(--red-s)}
+td.r{font-family:var(--sans);font-weight:700;white-space:nowrap}
+tr.f td.r{color:var(--red)}tr.k td.r{color:var(--grn)}
+.msg{margin-top:14px;border-radius:8px;padding:10px 14px;background:#E6F4F9;border-left:5px solid var(--teal);min-height:3.2em}
+.msg.y{background:var(--grn-s);border-left-color:var(--grn)}.msg.n{background:var(--red-s);border-left-color:var(--red)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.top h1{font-size:1.5rem}.prog .ln.c{flex-wrap:wrap;gap:2px 8px}.prog .iw{flex-basis:100%}.prog input{font-size:15px;padding:6px 8px}td,th{padding:5px 5px}td{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="top"><div class="in"><a href="./">← All samples</a><h1>Simulation: write the condition</h1><p>Each device follows one <code style="background:#24424C;color:#fff">if</code>. The student writes the condition, flips the inputs, and the page tests every case.</p></div></header>
+<main>
+  <div class="levels" id="tabs"></div>
+  <div class="grid2">
+    <div class="card">
+      <h2>The rule</h2>
+      <p class="rule" id="rule"></p>
+      <h2 class="sp">The inputs</h2>
+      <div id="inputs"></div>
+      <div class="dev"><div class="lamp" id="lamp">?</div><div><div class="nm" id="dname"></div><div class="st" id="dstate"></div></div></div>
+    </div>
+    <div class="card">
+      <h2>Your program</h2>
+      <div class="prog">
+        <div class="ln c"><span class="kw">if</span><span class="iw"><input id="expr" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Your condition" placeholder="type the condition here"><span>:</span></span></div>
+        <div class="ln" id="then"></div>
+        <div class="ln"><span><span class="kw">else</span>:</span></div>
+        <div class="ln" id="els"></div>
+      </div>
+      <div class="vars" id="vars"></div>
+      <div class="live" id="live"></div>
+      <div class="ctl"><button class="btn p" id="test">Test all cases</button></div>
+      <div id="table"></div>
+      <div class="msg" id="msg" aria-live="polite"></div>
+    </div>
+  </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const B=(n,l)=>({n,l,t:'b'}),N=(n,l,min,max,v,u)=>({n,l,t:'n',min,max,v,u});
+const SC=[
+ {name:'Porch light',dev:'Porch light',on:'ON',off:'OFF',then:'light.on()',els:'light.off()',
+  rule:'The porch light is on when it is dark and something is moving.',
+  vars:[B('dark','It is dark outside'),B('motion','The sensor sees motion')],want:e=>e.dark&&e.motion,
+  cases:[[false,false],[false,true],[true,false],[true,true]]},
+ {name:'Seat belt',dev:'Warning beep',on:'BEEP',off:'QUIET',then:'beep.on()',els:'beep.off()',
+  rule:'The car beeps when the engine is running and the seat belt is not fastened.',
+  vars:[B('engine_on','The engine is running'),B('belt_on','The belt is fastened')],want:e=>e.engine_on&&!e.belt_on,
+  cases:[[false,false],[false,true],[true,false],[true,true]]},
+ {name:'Lab fan',dev:'Extractor fan',on:'ON',off:'OFF',then:'fan.on()',els:'fan.off()',
+  rule:'The fan runs when the room is hotter than 30 degrees. It also runs whenever there is smoke, at any temperature.',
+  vars:[N('temp','Room temperature',15,45,24,'°C'),B('smoke','Smoke is detected')],want:e=>e.temp>30||e.smoke,
+  cases:[[20,false],[30,false],[31,false],[40,false],[20,true],[30,true]]},
+ {name:'Free ticket',dev:'Ticket',on:'FREE',off:'PAID',then:'price = 0',els:'price = 10',
+  rule:'Entry is free for children under 6 and for visitors aged 65 or older. Everyone else pays.',
+  vars:[N('age','Age of the visitor',0,90,30,'')],want:e=>e.age<6||e.age>=65,
+  cases:[[3],[5],[6],[30],[64],[65],[80]]},
+ {name:'Lab door',dev:'Door lock',on:'OPEN',off:'LOCKED',then:'door.unlock()',els:'door.lock()',
+  rule:'Nobody gets in without a card. With a card, students get in from hour 8 up to hour 18. Hour 8 counts and hour 18 does not. Staff with a card get in at any hour.',
+  vars:[B('has_card','The person has a card'),B('is_staff','The person is staff'),N('hour','Hour of the day',0,23,10,'')],want:e=>e.has_card&&(e.is_staff||(e.hour>=8&&e.hour<18)),
+  cases:[[false,false,10],[false,true,10],[false,true,23],[true,false,7],[true,false,8],[true,false,17],[true,false,18],[true,true,3],[true,true,10],[true,true,23]]}
+];
+const py=v=>v===true?'True':v===false?'False':String(v);
+
+/* ---------- a small evaluator for Python conditions: and, or, not, comparisons, brackets ---------- */
+function E(m){return new Error(m);}
+function tokenize(s,names){const out=[];let i=0,m;
+  while(i<s.length){const c=s[i],r=s.slice(i);
+    if(/\s/.test(c)){i++;continue;}
+    if(m=/^\d+(\.\d+)?/.exec(r)){out.push({t:'val',v:+m[0],s:m[0]});i+=m[0].length;continue;}
+    if(m=/^[A-Za-z_]\w*/.exec(r)){const w=m[0];i+=w.length;
+      if(w==='and'||w==='or'||w==='not')out.push({t:w,s:w});
+      else if(w==='True'||w==='False')out.push({t:'val',v:w==='True',s:w});
+      else if(names.includes(w))out.push({t:'name',v:w,s:w});
+      else if(/^(and|or|not)$/i.test(w))throw E('Python keywords are written in small letters: <code>'+w.toLowerCase()+'</code>.');
+      else if(/^(true|false)$/i.test(w))throw E('Python spells it <code>'+w[0].toUpperCase()+w.slice(1).toLowerCase()+'</code>, with a capital first letter.');
+      else if(w==='if')throw E('Type only the condition. The page already wrote <code>if</code> for you.');
+      else if(names.includes(w.toLowerCase()))throw E('Python is case-sensitive. The variable is <code>'+w.toLowerCase()+'</code>.');
+      else throw E('There is no variable called <code>'+w+'</code> here. You can use: '+names.join(', ')+'.');
+      continue;}
+    if(r.startsWith('=<')||r.startsWith('=>'))throw E('The equals sign comes second: write <code>&lt;=</code> or <code>&gt;=</code>.');
+    if(m=/^(<=|>=|==|!=|<|>)/.exec(r)){out.push({t:'cmp',v:m[0],s:m[0]});i+=m[0].length;continue;}
+    if(c==='('||c===')'){out.push({t:c,s:c});i++;continue;}
+    if(r.startsWith('&&'))throw E('Python writes <code>and</code>, not <code>&amp;&amp;</code>.');
+    if(r.startsWith('||'))throw E('Python writes <code>or</code>, not <code>||</code>.');
+    if(c==='!')throw E('Python writes <code>not</code>, not <code>!</code>.');
+    if(c==='=')throw E('A single <code>=</code> stores a value. To compare two values, write <code>==</code>.');
+    if(c===':')throw E('Leave out the colon. The page already wrote it at the end of the line.');
+    throw E('The character <code>'+c.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</code> does not belong in this condition.');}
+  return out;}
+function parse(tk){let p=0;const pk=()=>tk[p];
+  function or_(){let a=and_();while(pk()&&pk().t==='or'){p++;a={o:'or',a,b:and_()};}return a;}
+  function and_(){let a=not_();while(pk()&&pk().t==='and'){p++;a={o:'and',a,b:not_()};}return a;}
+  function not_(){if(pk()&&pk().t==='not'){p++;return{o:'not',a:not_()};}return cmp();}
+  function cmp(){const xs=[atom()],ops=[];while(pk()&&pk().t==='cmp'){ops.push(tk[p++].v);xs.push(atom());}return ops.length?{o:'cmp',ops,xs}:xs[0];}
+  function atom(){const t=tk[p];
+    if(!t)throw E('The condition stops too early. Something is missing at the end.');
+    if(t.t==='val'||t.t==='name'){p++;return t;}
+    if(t.t==='('){p++;const e=or_();if(!pk()||pk().t!==')')throw E('A bracket was opened and never closed.');p++;return e;}
+    if(t.t===')')throw E('There is a closing bracket with nothing before it.');
+    throw E('Something is missing before <code>'+t.s.replace(/</g,'&lt;')+'</code>.');}
+  const e=or_();
+  if(p<tk.length)throw E(tk[p].t===')'?'There is a closing bracket with no opening bracket.':'Two values stand next to each other with nothing between them. Join them with <code>and</code> or <code>or</code>.');
+  return e;}
+function ev(n,env){
+  if(n.t==='val')return n.v;if(n.t==='name')return env[n.v];
+  if(n.o==='or'){const a=ev(n.a,env);return a?a:ev(n.b,env);}
+  if(n.o==='and'){const a=ev(n.a,env);return a?ev(n.b,env):a;}
+  if(n.o==='not')return !ev(n.a,env);
+  let l=ev(n.xs[0],env);
+  for(let i=0;i<n.ops.length;i++){const r=ev(n.xs[i+1],env),a=+l,b=+r,o=n.ops[i];
+    if(!(o==='<'?a<b:o==='<='?a<=b:o==='>'?a>b:o==='>='?a>=b:o==='=='?a===b:a!==b))return false;l=r;}
+  return true;}
+function compile(i,src){if(!src.trim())throw E('Type a condition first.');return parse(tokenize(src,SC[i].vars.map(v=>v.n)));}
+function envOf(i,row){const e={};SC[i].vars.forEach((v,k)=>e[v.n]=row[k]);return e;}
+/* Runs one condition against every case of a scenario. The page and the tests both use it. */
+function test(i,src){let ast;try{ast=compile(i,src);}catch(e){return{error:e.message};}
+  const rows=SC[i].cases.map(row=>{const e=envOf(i,row),want=!!SC[i].want(e),got=!!ev(ast,e);return{row,want,got,ok:want===got};});
+  return{rows,pass:rows.filter(r=>r.ok).length,total:rows.length};}
+
+/* ---------- page ---------- */
+const done={},exprs=SC.map(()=>'');let cur=0,env={};
+function msg(c,h){const m=$('#msg');m.className='msg'+(c?' '+c:'');m.innerHTML=h;}
+function tabs(){$('#tabs').innerHTML=SC.map((s,i)=>'<button class="lv'+(i===cur?' on':'')+'" data-i="'+i+'">'+(i+1)+'. '+s.name+(done[i]?'<b>✓</b>':'')+'</button>').join('');
+  document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>load(+b.dataset.i));}
+function inputs(){const S=SC[cur];$('#inputs').innerHTML=S.vars.map(v=>v.t==='b'
+   ?'<label class="in-row"><input type="checkbox" data-n="'+v.n+'"'+(env[v.n]?' checked':'')+'><code>'+v.n+'</code><span class="lab">'+v.l+'</span><span class="val" data-v="'+v.n+'">'+py(env[v.n])+'</span></label>'
+   :'<label class="in-row"><code>'+v.n+'</code><input type="range" data-n="'+v.n+'" min="'+v.min+'" max="'+v.max+'" value="'+env[v.n]+'" aria-label="'+v.l+'"><span class="val" data-v="'+v.n+'">'+env[v.n]+v.u+'</span></label>').join('');
+  document.querySelectorAll('#inputs input').forEach(el=>el.oninput=()=>{const v=S.vars.find(x=>x.n===el.dataset.n);env[v.n]=v.t==='b'?el.checked:+el.value;
+    document.querySelector('[data-v="'+v.n+'"]').textContent=v.t==='b'?py(env[v.n]):env[v.n]+v.u;live();});}
+function live(){const S=SC[cur],src=$('#expr').value,want=!!S.want(env),lamp=$('#lamp');let got=null,err='';
+  if(src.trim()){try{got=!!ev(compile(cur,src),env);}catch(e){err=e.message;}}
+  $('#live').innerHTML=err;
+  lamp.classList.toggle('on',got===true);lamp.textContent=got===null?'?':got?S.on:S.off;
+  const ruleTxt='The rule says <b>'+(want?S.on:S.off)+'</b>.';
+  $('#dstate').innerHTML=got===null?'Waiting for a condition that Python can read. '+ruleTxt
+    :'Your condition gives <b>'+py(got)+'</b>, so it is <b>'+(got?S.on:S.off)+'</b>. '+ruleTxt+' <span class="'+(got===want?'good':'bad')+'">'+(got===want?'They agree.':'They disagree.')+'</span>';}
+function table(R){const S=SC[cur];if(!R){$('#table').innerHTML='';return;}
+  $('#table').innerHTML='<table><thead><tr>'+S.vars.map(v=>'<th>'+v.n+'</th>').join('')+'<th>Rule</th><th>Yours</th><th></th></tr></thead><tbody>'+
+   R.rows.map((r,k)=>'<tr class="'+(r.ok?'k':'f')+'" data-k="'+k+'" tabindex="0" title="Click to load this case into the inputs">'+r.row.map(v=>'<td>'+py(v)+'</td>').join('')+'<td>'+(r.want?S.on:S.off)+'</td><td>'+(r.got?S.on:S.off)+'</td><td class="r">'+(r.ok?'✓':'✗')+'</td></tr>').join('')+'</tbody></table>';
+  document.querySelectorAll('#table tbody tr').forEach(tr=>{const f=()=>{env=envOf(cur,R.rows[+tr.dataset.k].row);inputs();live();};tr.onclick=f;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f();}};});}
+function run(){const R=test(cur,$('#expr').value);
+  if(R.error){table(null);msg('n','<b>Python cannot read this yet.</b> '+R.error);return;}
+  table(R);
+  if(R.pass===R.total){done[cur]=true;tabs();msg('y','<b>All '+R.total+' cases pass.</b> '+(cur<SC.length-1?'Try the next device.':'That was the last device.'));}
+  else{const f=R.rows.find(r=>!r.ok);env=envOf(cur,f.row);inputs();live();
+    msg('n','<b>'+(R.total-R.pass)+' of '+R.total+' cases come out wrong.</b> The first wrong case is now loaded into the inputs. Read your condition with those values, one part at a time.');}}
+function load(i){cur=i;const S=SC[i];env={};S.vars.forEach(v=>env[v.n]=v.t==='b'?false:v.v);
+  $('#rule').textContent=S.rule;$('#dname').textContent=S.dev;$('#then').innerHTML='&nbsp;&nbsp;&nbsp;&nbsp;'+S.then;$('#els').innerHTML='&nbsp;&nbsp;&nbsp;&nbsp;'+S.els;$('#expr').value=exprs[i];
+  $('#vars').innerHTML='Click to insert: '+S.vars.map(v=>'<button class="chip" data-w="'+v.n+'">'+v.n+'</button>').join('')+['and','or','not'].map(w=>'<button class="chip" data-w="'+w+'">'+w+'</button>').join('');
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const x=$('#expr'),s=x.selectionStart,v=x.value,pre=s>0&&!/[\s(]$/.test(v.slice(0,s))?' ':'';x.setRangeText(pre+b.dataset.w+' ',s,x.selectionEnd,'end');x.focus();exprs[cur]=x.value;live();});
+  tabs();inputs();table(null);live();msg('','Write the condition, flip the inputs to try it, then press <b>Test all cases</b>.');}
+$('#expr').addEventListener('input',()=>{exprs[cur]=$('#expr').value;live();});
+$('#expr').addEventListener('keydown',e=>{if(e.key==='Enter')run();});
+$('#test').onclick=run;
+window._cond={SC,test,get done(){return done}};
+load(0);
+}
+</script>
+</body></html>
