@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game: program the robot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#102A33;--ink2:#3E5660;--mut:#63767E;--line:#DCE4E7;--bg:#F8FAFB;--teal:#2A9BC4;--amb:#F5B700;--grn:#1F8A5B;--grn-s:#E3F2EA;--red:#B3352F;--red-s:#F9E5E3;--sans:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Fira Code",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--sans)}
+.top{background:var(--ink);color:#fff;padding:18px 22px}
+.top .in{max-width:1080px;margin:0 auto}
+.top a{color:#7FD3EE;text-decoration:none;font-weight:600;font-size:.9rem}
+.top h1{margin:6px 0 4px;font-size:1.9rem;line-height:1.15;font-weight:800}
+.top p{margin:0;color:#C5D8DF}
+main{max-width:1080px;margin:0 auto;padding:22px}
+.levels{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.lv{font:600 .95rem var(--sans);background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 14px;cursor:pointer;color:var(--ink);text-align:center}
+.lv small{display:block;font:500 .8rem var(--mono);color:var(--amb);letter-spacing:.1em;min-height:1.1em}
+.lv.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{margin:0 0 10px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.maze{display:grid;gap:4px;margin:0 auto;max-width:420px}
+.cell{aspect-ratio:1;border-radius:8px;background:#EEF3F5;display:flex;align-items:center;justify-content:center;font-size:1.5rem;position:relative}
+.cell.wall{background:var(--ink)}
+.cell.goal{background:#FCF3DA;box-shadow:inset 0 0 0 3px var(--amb)}
+.cell.trail{background:#D6ECF4}
+.bot{width:62%;height:62%;background:var(--teal);clip-path:polygon(50% 0,100% 100%,50% 78%,0 100%);transition:transform .2s}
+.bot.crash{background:var(--red)}
+.task{margin:0 0 12px;color:var(--ink2)}
+.pal{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:700 1rem var(--sans);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:9px 14px;cursor:pointer}
+.btn.p{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.lv:focus-visible,.chip:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.prog{display:flex;gap:6px;flex-wrap:wrap;min-height:52px;border:1.5px dashed #C6D2D7;border-radius:10px;padding:8px;margin-top:12px;align-items:center}
+.chip{font:600 .9rem var(--mono);background:#0F2A33;color:#fff;border:0;border-radius:7px;padding:6px 10px;cursor:pointer}
+.chip.cur{background:var(--amb);color:var(--ink)}
+.prog span{color:var(--mut);font-size:.9rem}
+.rep{display:flex;gap:10px;align-items:center;margin-top:12px;font-weight:600}
+.rep input{width:20px;height:20px;accent-color:var(--teal)}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.ctl span{color:var(--mut);font-size:.9rem}
+.msg{margin-top:14px;border-radius:8px;padding:10px 14px;background:#E6F4F9;border-left:5px solid var(--teal);min-height:3.2em}
+.msg.y{background:var(--grn-s);border-left-color:var(--grn)}.msg.n{background:var(--red-s);border-left-color:var(--red)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}.top h1{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="top"><div class="in"><a href="./">← All samples</a><h1>Game: program the robot</h1><p>Write the whole program first, then press Run. The robot follows it exactly. Fewer commands earn more stars.</p></div></header>
+<main>
+  <div class="levels" id="levels"></div>
+  <div class="grid2">
+    <div class="card"><h2 id="lt"></h2><div class="maze" id="maze"></div></div>
+    <div class="card">
+      <h2>Your program</h2>
+      <p class="task" id="task"></p>
+      <div class="pal"><button class="btn" data-c="F">↑ Forward</button><button class="btn" data-c="L">↶ Turn left</button><button class="btn" data-c="R">↷ Turn right</button></div>
+      <div class="prog" id="prog"></div>
+      <label class="rep"><input type="checkbox" id="rep">Repeat the program until the robot arrives</label>
+      <div class="ctl"><button class="btn p" id="run">Run ▶</button><button class="btn" id="clear">Clear</button><span id="count"></span></div>
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const LV=[
+ {name:'Straight ahead',task:'Reach the yellow square.',par:3,g:['S..G']},
+ {name:'One corner',task:'The robot only turns when you tell it to.',par:5,g:['S..','##.','##G']},
+ {name:'The staircase',task:'Eight moves is a lot to type. Find the pattern, write it once, and tick Repeat.',par:4,g:['####G','###..','##..#','#..##','S.###']},
+ {name:'Round the block',task:'Use Repeat again. What is the smallest program that gets there?',par:3,g:['S..','##.','G..']},
+ {name:'No pattern',task:'This one has no repeating pattern. Plan the whole route before you press Run.',par:9,g:['S.#..','#.#.#','#...#','###G#']}
+];
+const DR=[[-1,0],[0,1],[1,0],[0,-1]],NAME={F:'forward',L:'left',R:'right'},MAXC=10,MAXREP=8;
+const stars={};let L=0,prog=[],bot,running=false,token=0;
+function start(){const g=LV[L].g;for(let r=0;r<g.length;r++)for(let c=0;c<g[r].length;c++)if(g[r][c]==='S')return {r,c,d:1};}
+const at=(r,c)=>{const g=LV[L].g;return r<0||c<0||r>=g.length||c>=g[0].length?'#':g[r][c];};
+/* Pure runner: the list of states the robot passes through. The animation and the tests both use it. */
+function simulate(level,p,rep){const save=L;L=level;let b=start();const path=[{...b,i:-1}];let res='stopped';const max=rep?MAXREP:1;
+  outer:for(let k=0;k<max;k++){for(let i=0;i<p.length;i++){const c=p[i];
+      if(c==='L')b={...b,d:(b.d+3)%4};else if(c==='R')b={...b,d:(b.d+1)%4};
+      else{const nr=b.r+DR[b.d][0],nc=b.c+DR[b.d][1];if(at(nr,nc)==='#'){path.push({...b,i,crash:true});res='crash';break outer;}b={...b,r:nr,c:nc};}
+      path.push({...b,i});if(at(b.r,b.c)==='G'){res='goal';break outer;}}}
+  L=save;return {res,path};}
+function draw(trail){const g=LV[L].g;const m=$('#maze');m.style.gridTemplateColumns='repeat('+g[0].length+',1fr)';m.style.maxWidth=Math.min(420,g[0].length*84)+'px';
+  m.innerHTML=g.map((row,r)=>[...row].map((ch,c)=>{const here=bot.r===r&&bot.c===c;
+    return '<div class="cell'+(ch==='#'?' wall':'')+(ch==='G'?' goal':'')+(trail&&trail.has(r+','+c)&&!here?' trail':'')+'">'+(here?'<div class="bot'+(bot.crash?' crash':'')+'" style="transform:rotate('+bot.d*90+'deg)"></div>':ch==='G'?'★':'')+'</div>';}).join('')).join('');}
+function drawProg(cur){$('#prog').innerHTML=prog.length?prog.map((c,i)=>'<button class="chip'+(i===cur?' cur':'')+'" data-i="'+i+'" title="Remove">'+NAME[c]+'</button>').join(''):'<span>Click the commands above to build a program. Click a command here to remove it.</span>';
+  document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(running)return;prog.splice(+b.dataset.i,1);drawProg();});
+  $('#count').textContent=prog.length+' of '+MAXC+' commands · par '+LV[L].par;$('#run').disabled=!prog.length||running;}
+function msg(c,h){const m=$('#msg');m.className='msg'+(c?' '+c:'');m.innerHTML=h;}
+function levels(){$('#levels').innerHTML=LV.map((l,i)=>'<button class="lv'+(i===L?' on':'')+'" data-i="'+i+'">'+(i+1)+'. '+l.name+'<small>'+(stars[i]?'★'.repeat(stars[i])+'☆'.repeat(3-stars[i]):'')+'</small></button>').join('');
+  document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>load(+b.dataset.i));}
+function load(i){token++;running=false;L=i;prog=[];bot=start();$('#rep').checked=false;$('#lt').textContent='Level '+(i+1)+' · '+LV[i].name;$('#task').textContent=LV[i].task;
+  levels();draw();drawProg();msg('','Build a program, then press <b>Run</b>.');}
+async function run(){if(running||!prog.length)return;running=true;const my=++token;const {res,path}=simulate(L,prog,$('#rep').checked);const trail=new Set();
+  drawProg();msg('','Running…');
+  for(const st of path){if(my!==token)return;bot=st;trail.add(st.r+','+st.c);draw(trail);drawProg(st.i);await new Promise(r=>setTimeout(r,st.i<0?250:330));}
+  if(my!==token)return;running=false;drawProg();
+  if(res==='goal'){const n=prog.length,par=LV[L].par,s=n<=par?3:n<=par+2?2:1;stars[L]=Math.max(stars[L]||0,s);levels();
+    msg('y','<b>Arrived with '+n+' command'+(n===1?'':'s')+'. '+'★'.repeat(s)+'☆'.repeat(3-s)+'</b> '+(s===3?(L<LV.length-1?'That is the shortest program. Try the next level.':'That is the shortest route. All levels done.'):'It works. Par is '+par+': can you make it shorter?'));}
+  else if(res==='crash')msg('n','<b>Crash.</b> The robot hit a wall at the highlighted command. It did exactly what the program said. Fix that step and run again.');
+  else msg('n','<b>The program ended before the robot arrived.</b> '+($('#rep').checked?'Even repeated, this pattern does not reach the star.':'Add more commands, or tick Repeat if the route has a pattern.'));}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{if(running)return;if(prog.length>=MAXC){msg('n','A program can hold '+MAXC+' commands. Remove one, or use Repeat.');return;}prog.push(b.dataset.c);bot=start();draw();drawProg();});
+$('#run').onclick=run;$('#clear').onclick=()=>{if(running)return;prog=[];bot=start();draw();drawProg();msg('','Build a program, then press <b>Run</b>.');};
+window._maze={LV,simulate,get stars(){return stars}};
+load(0);
+}
+</script>
+</body></html>

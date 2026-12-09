@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulation: the coffee shop queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#102A33;--ink2:#3E5660;--mut:#63767E;--line:#DCE4E7;--bg:#F8FAFB;--teal:#2A9BC4;--amb:#F5B700;--grn:#1F8A5B;--red:#B3352F;--sans:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Fira Code",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--sans)}
+.top{background:var(--ink);color:#fff;padding:18px 22px}
+.top .in{max-width:1080px;margin:0 auto}
+.top a{color:#7FD3EE;text-decoration:none;font-weight:600;font-size:.9rem}
+.top h1{margin:6px 0 4px;font-size:1.9rem;line-height:1.15;font-weight:800}
+.top p{margin:0;color:#C5D8DF}
+main{max-width:1080px;margin:0 auto;padding:22px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{margin:0 0 10px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+label{display:block;font-weight:600;font-size:.95rem;margin-top:12px}
+label b{font:600 1rem var(--mono);color:var(--teal);float:right}
+input[type=range]{width:100%;accent-color:var(--teal);margin-top:4px}
+.btn{font:700 1rem var(--sans);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:9px 16px;cursor:pointer}
+.btn.p{background:var(--ink);color:#fff}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.load{margin-top:14px;border-radius:8px;padding:10px 12px;font-size:.95rem;background:#E3F2EA;border-left:5px solid var(--grn)}
+.load.warn{background:#FCF3DA;border-left-color:var(--amb)}
+.load.bad{background:#F9E5E3;border-left-color:var(--red)}
+.shop{display:flex;align-items:center;gap:14px;min-height:96px;flex-wrap:wrap}
+.servers{display:flex;flex-direction:column;gap:6px}
+.srv{width:92px;height:34px;border:2px solid var(--ink);border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font:600 .8rem var(--mono);background:#fff}
+.srv.busy{background:var(--ink);color:#fff}
+.dot{width:16px;height:16px;border-radius:50%;background:var(--teal);flex:none}
+.srv .dot{background:var(--amb)}
+.line{display:flex;gap:5px;flex-wrap:wrap-reverse;flex:1;align-content:flex-start;min-height:40px}
+.more{font:600 .9rem var(--mono);color:var(--red)}
+.meters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.meter{background:#F2F6F7;border-radius:10px;padding:8px 10px;text-align:center}
+.meter b{display:block;font:700 1.35rem var(--mono)}
+.meter span{font-size:.8rem;color:var(--ink2)}
+svg{width:100%;height:170px;display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin-top:6px}
+.cap{font-size:.85rem;color:var(--mut);margin:6px 0 0}
+.stack{display:flex;flex-direction:column;gap:16px}
+.try{margin:0;padding-left:1.1em;color:var(--ink2);font-size:.95rem}
+.try li{margin:4px 0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.top h1{font-size:1.5rem}.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head>
+<body>
+<header class="top"><div class="in"><a href="./">← All samples</a><h1>Simulation: the coffee shop queue</h1><p>Customers arrive at random. Change the numbers and watch when a short line turns into a long one.</p></div></header>
+<main>
+  <div class="card">
+    <h2>Settings</h2>
+    <label>Customers per hour <b id="vA"></b><input type="range" id="A" min="10" max="120" step="5" value="50"></label>
+    <label>Seconds to serve one <b id="vS"></b><input type="range" id="S" min="20" max="120" step="5" value="60"></label>
+    <label>Baristas <b id="vC"></b><input type="range" id="C" min="1" max="3" step="1" value="1"></label>
+    <label>Speed <b id="vX"></b><input type="range" id="X" min="10" max="240" step="10" value="60"></label>
+    <div class="load" id="load"></div>
+    <div class="ctl"><button class="btn p" id="run">Pause</button><button class="btn" id="reset">↺ Restart</button></div>
+  </div>
+  <div class="stack">
+    <div class="card">
+      <h2>The shop</h2>
+      <div class="shop"><div class="servers" id="servers"></div><div class="line" id="line"></div></div>
+      <div class="meters">
+        <div class="meter"><b id="mT">0:00</b><span>shop clock</span></div>
+        <div class="meter"><b id="mN">0</b><span>served</span></div>
+        <div class="meter"><b id="mW">0 s</b><span>average wait</span></div>
+        <div class="meter"><b id="mQ">0</b><span>longest line</span></div>
+      </div>
+    </div>
+    <div class="card"><h2>Line length over time</h2><svg id="chart" viewBox="0 0 600 170" preserveAspectRatio="none"></svg><p class="cap" id="cap"></p></div>
+    <div class="card"><h2>Try this</h2><ol class="try"><li>Leave one barista and raise customers per hour from 50 to 70. The shop can serve 60 an hour. What happens to the line?</li><li>Now add a second barista. How long before the line clears?</li><li>Set arrivals to 55 with one barista. The shop is not overloaded, yet the line is rarely empty. Why?</li></ol></div>
+  </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+let seed=12345;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return (seed+1)/4294967297;};
+const expo=mean=>-Math.log(rnd())*mean;
+let P={},S,playing=true,last=0;
+function read(){P={a:+$('#A').value,s:+$('#S').value,c:+$('#C').value,x:+$('#X').value};
+  $('#vA').textContent=P.a;$('#vS').textContent=P.s+' s';$('#vC').textContent=P.c;$('#vX').textContent=P.x+'×';
+  const cap=P.c*3600/P.s,u=P.a/cap,L=$('#load');
+  L.className='load'+(u>=1?' bad':u>=.8?' warn':'');
+  L.innerHTML='The shop can serve <b>'+Math.round(cap)+'</b> an hour. Load: <b>'+Math.round(u*100)+'%</b>. '+(u>=1?'More arrive than can be served, so the line keeps growing.':u>=.8?'Close to the limit: expect long waits at busy moments.':'There is spare capacity, so the line stays short.');}
+function fresh(){S={t:0,next:expo(3600/P.a),q:[],srv:[],served:0,wait:0,maxq:0,hist:[],sample:0};}
+function advance(dt){let end=S.t+dt;
+  while(true){while(S.srv.length<P.c)S.srv.push(null);
+    let ev=S.next,kind='a',idx=-1;
+    S.srv.forEach((v,i)=>{if(v!==null&&v<ev){ev=v;kind='d';idx=i;}});
+    if(ev>end)break;S.t=ev;
+    if(kind==='a'){S.q.push(S.t);S.next=S.t+expo(3600/P.a);}else{S.srv[idx]=null;S.served++;}
+    for(let i=0;i<P.c;i++)if(S.srv[i]===null&&S.q.length){S.wait+=S.t-S.q.shift();S.srv[i]=S.t+expo(P.s);}
+    if(S.q.length>S.maxq)S.maxq=S.q.length;
+    while(S.sample<=S.t){S.hist.push(S.q.length);S.sample+=20;}}
+  S.t=end;while(S.sample<=S.t){S.hist.push(S.q.length);S.sample+=20;}
+  if(S.hist.length>360)S.hist=S.hist.slice(-360);}
+function draw(){
+  $('#servers').innerHTML=Array.from({length:P.c},(_,i)=>'<div class="srv'+(S.srv[i]!=null?' busy':'')+'">'+(S.srv[i]!=null?'<span class="dot"></span>making':'free')+'</div>').join('');
+  const n=S.q.length,show=Math.min(n,40);
+  $('#line').innerHTML=Array.from({length:show},()=>'<span class="dot"></span>').join('')+(n>show?'<span class="more">+'+(n-show)+' more</span>':'')+(n===0?'<span style="color:var(--mut);font-size:.9rem">No one waiting.</span>':'');
+  const m=Math.floor(S.t/60);$('#mT').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
+  const started=S.served+S.srv.filter(v=>v!=null).length;
+  $('#mN').textContent=S.served;$('#mW').textContent=(started?Math.round(S.wait/started):0)+' s';$('#mQ').textContent=S.maxq;
+  const h=S.hist,mx=Math.max(5,...h),W=600,H=170;
+  const pts=h.map((v,i)=>(h.length>1?i*W/(h.length-1):0).toFixed(1)+','+(H-8-(H-20)*v/mx).toFixed(1)).join(' ');
+  $('#chart').innerHTML='<line x1="0" y1="'+(H-8)+'" x2="'+W+'" y2="'+(H-8)+'" stroke="#DCE4E7"/><polyline points="'+pts+'" fill="none" stroke="#2A9BC4" stroke-width="2.5" vector-effect="non-scaling-stroke"/><text x="6" y="14" font-size="12" fill="#63767E" font-family="Fira Code,monospace">'+mx+' waiting</text>';
+  $('#cap').textContent='Each point is the number waiting, sampled every 20 seconds of shop time. Now: '+n+' waiting.';}
+function frame(ts){if(playing){const dt=Math.min(.1,(ts-last)/1000||0);advance(dt*P.x);draw();}last=ts;requestAnimationFrame(frame);}
+['A','S','C','X'].forEach(id=>$('#'+id).addEventListener('input',()=>{read();draw();}));
+$('#run').onclick=()=>{playing=!playing;$('#run').textContent=playing?'Pause':'Play';};
+$('#reset').onclick=()=>{fresh();draw();};
+window._q={fast(sec,a,s,c,sd){if(sd!==undefined)seed=sd;P.a=a;P.s=s;P.c=c;fresh();advance(sec);const st=S.served+S.srv.filter(v=>v!=null).length;return {served:S.served,avgWait:st?S.wait/st:0,q:S.q.length,maxq:S.maxq};},pause(){playing=false;}};
+read();fresh();draw();requestAnimationFrame(frame);
+}
+</script>
+</body></html>
