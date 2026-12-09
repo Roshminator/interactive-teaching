@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch a sort happen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#102A33;--ink2:#3E5660;--mut:#63767E;--line:#DCE4E7;--bg:#F8FAFB;--teal:#2A9BC4;--amb:#F5B700;--grn:#1F8A5B;--red:#D0553C;--sans:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Fira Code",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--sans)}
+.top{background:var(--ink);color:#fff;padding:18px 22px}
+.top .in{max-width:1080px;margin:0 auto}
+.top a{color:#7FD3EE;text-decoration:none;font-weight:600;font-size:.9rem}
+.top h1{margin:6px 0 4px;font-size:1.9rem;line-height:1.15;font-weight:800}
+.top p{margin:0;color:#C5D8DF}
+main{max-width:1080px;margin:0 auto;padding:22px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{font:600 .95rem var(--sans);background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:7px 16px;cursor:pointer;color:var(--ink)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.card h2{margin:0 0 10px;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:250px;padding-top:8px}
+.bar{flex:1;border-radius:8px 8px 0 0;background:#9FC9DA;display:flex;align-items:flex-start;justify-content:center;font:600 1rem var(--mono);color:var(--ink);padding-top:6px;transition:height .25s,background .2s}
+.bar.cmp{background:var(--amb)}.bar.swp{background:var(--red);color:#fff}.bar.ok{background:var(--grn);color:#fff}
+.idx{display:flex;gap:8px;margin-top:4px}.idx span{flex:1;text-align:center;font:500 .8rem var(--mono);color:var(--mut)}
+.meters{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.meter{background:#F2F6F7;border-radius:8px;padding:5px 12px;font:500 .95rem var(--mono);color:var(--ink2)}
+.meter b{color:var(--ink);font-weight:700}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{font:700 1rem var(--sans);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:9px 18px;cursor:pointer}
+.btn.p{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;cursor:default}
+.btn:focus-visible,.tab:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.note{margin-top:14px;background:#E6F4F9;border-left:5px solid var(--teal);border-radius:8px;padding:10px 14px;min-height:3.2em}
+.code{margin:0;background:#0F2A33;color:#D6E6EC;border-radius:10px;padding:10px 6px;font:500 .92rem/1.75 var(--mono);overflow-x:auto}
+.code div{padding:0 10px;border-radius:5px;white-space:pre}
+.code div.on{background:rgba(127,211,238,.2);box-shadow:inset 3px 0 0 #7FD3EE}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;color:var(--ink2);margin-top:12px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.idea{margin:12px 0 0;color:var(--ink2);font-size:.95rem}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}.top h1{font-size:1.5rem}.bars{height:200px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header class="top"><div class="in"><a href="./">← All samples</a><h1>Watch a sort happen</h1><p>Three ways to put the same numbers in order. Step through each one and count the work it does.</p></div></header>
+<main>
+  <div class="tabs" id="tabs"></div>
+  <div class="grid">
+    <div class="card">
+      <h2>The list</h2>
+      <div class="bars" id="bars"></div><div class="idx" id="idx"></div>
+      <div class="meters"><span class="meter">comparisons <b id="mc">0</b></span><span class="meter">moves <b id="ms">0</b></span><span class="meter">step <b id="mk">0</b></span></div>
+      <div class="ctl"><button class="btn p" id="step">Next step ▶</button><button class="btn" id="play">Play</button><button class="btn" id="reset">↺ Restart</button><button class="btn" id="shuf">Shuffle</button></div>
+      <div class="note" id="note"></div>
+      <div class="legend"><span><i style="background:var(--amb)"></i>being compared</span><span><i style="background:var(--red)"></i>just moved</span><span><i style="background:var(--grn)"></i>in final place</span></div>
+    </div>
+    <div class="card"><h2>The idea, in Python</h2><pre class="code" id="code"></pre><p class="idea" id="idea"></p></div>
+  </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+/* Each algorithm really sorts a copy of the list and records every step it takes. */
+const ALGS=[
+ {name:'Bubble sort',idea:'Walk along the list and swap any neighbours that are in the wrong order. After each pass the largest remaining number has bubbled to the end.',
+  code:['for end in range(len(a) - 1, 0, -1):','    for i in range(end):','        if a[i] > a[i + 1]:','            a[i], a[i + 1] = a[i + 1], a[i]'],
+  run(a,T){const n=a.length;for(let end=n-1;end>0;end--){for(let i=0;i<end;i++){T({line:3,cmp:[i,i+1],c:1,note:'Compare '+a[i]+' and '+a[i+1]+'.'});
+      if(a[i]>a[i+1]){[a[i],a[i+1]]=[a[i+1],a[i]];T({line:4,swp:[i,i+1],m:1,note:'Wrong order, so swap them.'});}}
+    T({line:1,done:end,note:a[end]+' is now in its final place.'});}T({line:1,done:0,note:'Sorted.'});}},
+ {name:'Selection sort',idea:'Find the smallest number in the unsorted part and swap it to the front. Repeat with the rest.',
+  code:['for start in range(len(a) - 1):','    smallest = start','    for i in range(start + 1, len(a)):','        if a[i] < a[smallest]:','            smallest = i','    a[start], a[smallest] = a[smallest], a[start]'],
+  run(a,T){const n=a.length;for(let s=0;s<n-1;s++){let sm=s;T({line:2,cmp:[s],note:'Assume '+a[s]+' is the smallest of what is left.'});
+      for(let i=s+1;i<n;i++){T({line:4,cmp:[i,sm],c:1,note:'Is '+a[i]+' smaller than '+a[sm]+'?'});if(a[i]<a[sm]){sm=i;T({line:5,cmp:[sm],note:'Yes. '+a[sm]+' is the smallest so far.'});}}
+      if(sm!==s){[a[s],a[sm]]=[a[sm],a[s]];T({line:6,swp:[s,sm],m:1,front:s+1,note:'Swap it to position '+s+'.'});}else T({line:6,front:s+1,note:a[s]+' is already in place.'});}
+    T({line:1,front:n,note:'Sorted.'});}},
+ {name:'Insertion sort',idea:'Take the next number and slide it left until it sits in the right spot among the numbers already sorted.',
+  code:['for k in range(1, len(a)):','    i = k','    while i > 0 and a[i - 1] > a[i]:','        a[i - 1], a[i] = a[i], a[i - 1]','        i = i - 1'],
+  run(a,T){const n=a.length;for(let k=1;k<n;k++){let i=k;T({line:2,cmp:[i],note:'Pick up '+a[i]+'.'});
+      while(i>0){T({line:3,cmp:[i-1,i],c:1,note:'Is '+a[i-1]+' bigger than '+a[i]+'?'});if(!(a[i-1]>a[i]))break;
+        [a[i-1],a[i]]=[a[i],a[i-1]];T({line:4,swp:[i-1,i],m:1,note:'Yes, so slide it one place left.'});i--;}}
+    T({line:1,front:n,note:'Sorted.'});}}
+];
+let A=0,base=[38,12,45,7,29,19,3,33],steps=[],k=0,timer=null;
+function build(){steps=[];const a=base.slice();let c=0,m=0;const n=a.length;let doneFrom=n,front=0;
+  ALGS[A].run(a,s=>{c+=s.c||0;m+=s.m||0;if(s.done!==undefined)doneFrom=s.done;if(s.front!==undefined)front=s.front;
+    steps.push({a:a.slice(),c,m,line:s.line,cmp:s.cmp||[],swp:s.swp||[],note:s.note,doneFrom,front});});}
+function draw(){const st=k>0?steps[k-1]:{a:base,c:0,m:0,cmp:[],swp:[],doneFrom:base.length,front:0,line:0,note:'Press Next step to begin, or Play to watch it run.'};
+  const max=Math.max(...base);
+  $('#bars').innerHTML=st.a.map((v,i)=>{const ok=i>=st.doneFrom||i<st.front||(k>=steps.length);const cls=st.swp.includes(i)?'swp':st.cmp.includes(i)?'cmp':ok?'ok':'';return '<div class="bar '+cls+'" style="height:'+(18+82*v/max)+'%">'+v+'</div>';}).join('');
+  $('#idx').innerHTML=st.a.map((_,i)=>'<span>'+i+'</span>').join('');
+  $('#mc').textContent=st.c;$('#ms').textContent=st.m;$('#mk').textContent=k+' / '+steps.length;
+  $('#code').innerHTML=ALGS[A].code.map((l,i)=>'<div class="'+(st.line===i+1&&k>0?'on':'')+'">'+l.replace(/</g,'&lt;')+'</div>').join('');
+  $('#note').textContent=st.note;$('#idea').textContent=ALGS[A].idea;
+  $('#step').disabled=k>=steps.length;if(k>=steps.length)stop();}
+function stop(){clearInterval(timer);timer=null;$('#play').textContent='Play';}
+function load(i){stop();A=i;build();k=0;document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('on',j===i));draw();}
+$('#tabs').innerHTML=ALGS.map((p,i)=>'<button class="tab" data-i="'+i+'">'+p.name+'</button>').join('');
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>load(+t.dataset.i));
+$('#step').onclick=()=>{if(k<steps.length){k++;draw();}};
+$('#reset').onclick=()=>{stop();k=0;draw();};
+$('#play').onclick=()=>{if(timer){stop();return;}if(k>=steps.length)k=0;$('#play').textContent='Pause';timer=setInterval(()=>{if(k<steps.length){k++;draw();}else stop();},450);};
+$('#shuf').onclick=()=>{stop();const b=base.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}base=b;build();k=0;draw();};
+window._sort={ALGS,get steps(){return steps},get k(){return k},final:()=>steps[steps.length-1].a};
+load(0);
+}
+</script>
+</body></html>

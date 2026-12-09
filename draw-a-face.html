@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tell the machine to draw a face</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#102A33;--ink2:#3E5660;--mut:#63767E;--line:#DCE4E7;--bg:#F8FAFB;--teal:#2A9BC4;--amb:#F5B700;--grn:#1F8A5B;--sans:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Fira Code",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--sans)}
+a{color:var(--teal)}
+.top{background:var(--ink);color:#fff;padding:18px 22px}
+.top .in{max-width:1080px;margin:0 auto}
+.top a{color:#7FD3EE;text-decoration:none;font-weight:600;font-size:.9rem}
+.top h1{margin:6px 0 4px;font-size:1.9rem;line-height:1.15;font-weight:800}
+.top p{margin:0;color:#C5D8DF}
+main{max-width:1080px;margin:0 auto;padding:22px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:22px;align-items:start}
+#paper{width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:12px;display:block}
+#paper .d{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#paper .eye{transform-box:fill-box;transform-origin:center;animation:pop .35s ease-out both}
+@keyframes pop{from{transform:scale(0)}to{transform:none}}
+.side{display:flex;flex-direction:column;gap:12px}
+.log{background:#0B1F27;color:#D6E6EC;border-radius:10px;padding:12px 14px;font:500 .9rem/1.5 var(--mono);min-height:4.6em}
+.steps{display:flex;flex-direction:column;gap:8px}
+.btn{font:600 1rem var(--sans);text-align:left;background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:11px 14px;cursor:pointer;transition:transform .12s,background .15s}
+.btn:hover:not(:disabled){background:#EEF6F9;transform:translateX(3px)}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.y{background:var(--amb);border-color:var(--amb)}
+.btn.s{font-size:.9rem;border-width:1.5px;border-color:var(--line);color:var(--ink2);align-self:flex-start}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.code{margin:0;background:#0F2A33;color:#D6E6EC;border-radius:10px;padding:10px 6px;font:500 .9rem/1.7 var(--mono);overflow-x:auto}
+.code div{padding:0 10px;border-radius:5px;white-space:pre}
+.code div.on{background:rgba(127,211,238,.2);box-shadow:inset 3px 0 0 #7FD3EE}
+.take{background:#FCF3DA;border-left:5px solid var(--amb);border-radius:8px;padding:10px 14px}
+.hide{display:none}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.top h1{font-size:1.5rem}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+</style></head>
+<body>
+<header class="top"><div class="in"><a href="./">← All samples</a><h1>Tell the machine to draw a face</h1><p>Give the instructions in order. The plotter does exactly what it is told, and nothing more.</p></div></header>
+<main>
+  <svg id="paper" viewBox="0 0 600 430" role="img" aria-label="Plotter paper"></svg>
+  <div class="side">
+    <div class="log" id="pipsay" aria-live="polite"></div>
+    <div class="steps" id="fsteps">
+      <button class="btn" data-f="1">1. "Draw a circle."</button>
+      <button class="btn" data-f="2" disabled>2. "No, a BIG one!"</button>
+      <button class="btn" data-f="3" disabled>3. "Now draw the eyes."</button>
+      <button class="btn y" data-f="4" disabled>4. Now specify it precisely</button>
+    </div>
+    <pre class="code hide" id="plist"></pre>
+    <div class="take hide" id="flesson">The machine is not stubborn. It is <b>literal</b>. Every detail you leave unsaid becomes a surprise.</div>
+    <button class="btn s" id="freset">↺ Reset canvas</button>
+  </div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const paper=$('#paper'),say=$('#pipsay'),NS='http://www.w3.org/2000/svg';
+function drawGrid(){paper.innerHTML=`<defs><pattern id="cadg" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0L0 0 0 30" fill="none" stroke="#f0f0f4" stroke-width="1"/></pattern></defs><rect width="600" height="430" fill="url(#cadg)"/><line x1="0" y1="215" x2="600" y2="215" stroke="#e3e3ea" stroke-dasharray="4 4"/><line x1="300" y1="0" x2="300" y2="430" stroke="#e3e3ea" stroke-dasharray="4 4"/><text x="8" y="16" fill="#9a9cab" font-family="Fira Code,monospace" font-size="11">(0,0)</text><text x="530" y="420" fill="#9a9cab" font-family="Fira Code,monospace" font-size="11">(600,430)</text>`}
+function svgEl(tag,attrs,cls){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(cls)e.setAttribute('class',cls);paper.appendChild(e);return e}
+function circ(x,y,r){svgEl('circle',{cx:x,cy:y,r,pathLength:1},'d')}
+function eye(x,y,d=0){const g=document.createElementNS(NS,'g');g.setAttribute('class','eye');g.style.animationDelay=d+'s';g.innerHTML=`<circle cx="${x}" cy="${y}" r="22" fill="#fff" stroke="#102A33" stroke-width="4"/><circle cx="${x+2}" cy="${y+2}" r="9" fill="#102A33"/>`;paper.appendChild(g)}
+const FB=$$('#fsteps button');const PROG=['clear()','circle(centre=(300,215), r=160)','eye(centre.x - 55, centre.y - 45)','eye(centre.x + 55, centre.y - 45)','arc(mouth, 65 below centre)'];let fT=[];
+function resetFace(){fT.forEach(clearTimeout);fT=[];drawGrid();FB.forEach((b,i)=>b.disabled=i>0);say.innerHTML='<span style="color:#7FD3EE">&gt; PLOTTER READY.</span> Awaiting an instruction…';$('#plist').classList.add('hide');$('#flesson').classList.add('hide')}
+function fstep(n){FB.forEach(b=>b.disabled=+b.dataset.f!==n+1);
+if(n===1){circ(34,34,14);say.innerHTML='<span style="color:#7fd6a6">&gt; DONE:</span> circle(r=14) at (34, 34). Size and position were not given.'}
+if(n===2){circ(300,215,168);say.innerHTML='<span style="color:#7fd6a6">&gt; DONE:</span> big circle drawn. Nobody said to erase the small one.'}
+if(n===3){eye(300,150);eye(74,330,.2);eye(525,85,.4);say.innerHTML='<span style="color:#ffb86b">&gt; DONE:</span> three eyes. How many, and where, were not given.';$('#flesson').classList.remove('hide')}
+if(n===4){FB.forEach(b=>b.disabled=true);const pl=$('#plist');pl.classList.remove('hide');pl.innerHTML=PROG.map((p,i)=>`<div>${i+1}. ${p}</div>`).join('');say.innerHTML='<span style="color:#7FD3EE">&gt; RUNNING:</span> exact instructions, in order…';
+const rows=$$('div',pl),acts=[()=>drawGrid(),()=>circ(300,215,160),()=>eye(245,170),()=>eye(355,170),()=>svgEl('path',{d:'M225 270 Q300 335 375 270',pathLength:1},'d')];
+acts.forEach((f,i)=>fT.push(setTimeout(()=>{rows.forEach(r=>r.classList.remove('on'));rows[i].classList.add('on');f();if(i===acts.length-1)fT.push(setTimeout(()=>{rows[i].classList.remove('on');say.innerHTML='<span style="color:#7fd6a6">&gt; COMPLETE:</span> exact instructions in, exactly the face you meant out.'},750))},i*750)))}}
+FB.forEach(b=>b.onclick=()=>fstep(+b.dataset.f));$('#freset').onclick=resetFace;resetFace();
+}
+</script>
+</body></html>

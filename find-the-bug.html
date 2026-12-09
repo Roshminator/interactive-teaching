@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find the bug</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#102A33;--ink2:#3E5660;--mut:#63767E;--line:#DCE4E7;--bg:#F8FAFB;--teal:#2A9BC4;--amb:#A87700;--amb-s:#FCF3DA;--grn:#1F8A5B;--grn-s:#E3F2EA;--red:#B3352F;--red-s:#F9E5E3;--sans:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Fira Code",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--sans)}
+.top{background:var(--ink);color:#fff;padding:18px 22px}
+.top .in{max-width:860px;margin:0 auto}
+.top a{color:#7FD3EE;text-decoration:none;font-weight:600;font-size:.9rem}
+.top h1{margin:6px 0 4px;font-size:1.9rem;line-height:1.15;font-weight:800}
+.top p{margin:0;color:#C5D8DF}
+main{max-width:860px;margin:0 auto;padding:22px}
+.seg{display:flex;gap:5px;margin-bottom:16px}
+.seg i{flex:1;height:9px;border-radius:5px;background:#E4EBEE}
+.seg i.ok{background:var(--grn)}.seg i.help{background:var(--teal)}.seg i.cur{outline:2px solid var(--ink);outline-offset:2px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.kick{font:600 .85rem var(--mono);color:var(--teal)}
+.q{font-size:1.2rem;font-weight:700;margin:4px 0 4px}
+.goal{margin:0 0 14px;color:var(--ink2)}
+.lines{display:flex;flex-direction:column;border-radius:10px;overflow:hidden;background:#0F2A33}
+.lines button{display:flex;gap:14px;text-align:left;background:transparent;border:0;border-bottom:1px solid #1C3B46;padding:9px 14px;white-space:pre;font:500 1rem var(--mono);min-height:46px;align-items:center;color:#D6E6EC;cursor:pointer;overflow-x:auto}
+.lines button:last-child{border-bottom:0}
+.lines button i{font-style:normal;color:#6F8C96;width:1.2em;text-align:right;flex:none}
+.lines button:hover:not(:disabled){background:#18394A}
+.lines button.wrong{background:#4A2024;box-shadow:inset 4px 0 0 #FF6B63}
+.lines button.right{background:#17442F;box-shadow:inset 4px 0 0 #4FD18B}
+.lines button:disabled{cursor:default}
+.lines button:focus-visible{outline:3px solid #7FD3EE;outline-offset:-3px}
+.kw{color:#FF8FB8}.nu{color:#8EE6C4}.st{color:#FFD58A}
+.fb{margin-top:14px;border-radius:8px;padding:11px 15px;display:none}
+.fb.on{display:block}
+.fb.n{background:var(--red-s);border:1px solid #F0C4C0}.fb.h{background:var(--amb-s);border:1px solid #EFD9A0}.fb.y{background:var(--grn-s);border:1px solid #BFE0CE}
+.fb b.l{display:block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.fb.n b.l{color:var(--red)}.fb.h b.l{color:var(--amb)}.fb.y b.l{color:var(--grn)}
+.fb code{font:600 .95rem var(--mono);background:#fff;border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn{font:700 1rem var(--sans);background:#fff;color:var(--ink);border:2px solid var(--ink);border-radius:9px;padding:9px 18px;cursor:pointer}
+.btn.p{background:var(--grn);border-color:var(--grn);color:#fff}
+.btn[hidden]{display:none}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.sum h2{margin:0 0 6px;font-size:1.5rem}
+@media(max-width:600px){.top h1{font-size:1.5rem}}
+</style></head>
+<body>
+<header class="top"><div class="in"><a href="./">← All samples</a><h1>Find the bug</h1><p>Six short Python programs. Each one has exactly one faulty line. Click it.</p></div></header>
+<main>
+  <div class="seg" id="seg"></div>
+  <div class="card" id="card"></div>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const KW=new Set(['for','in','while','if','else','print','range','input','int','len']);
+const hl=l=>l.replace(/("[^"]*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)|([\s\S])/g,(m,s,n,w,o)=>s?'<span class="st">'+esc(s)+'</span>':n?'<span class="nu">'+n+'</span>':w?(KW.has(w)?'<span class="kw">'+w+'</span>':w):esc(o));
+const Q=[
+ {goal:'It should print the numbers 1 to 5. It stops at 4.',code:['for i in range(1, 5):','    print(i)'],a:0,
+  hint:'Where does range stop: at the second number, or just before it?',why:'range(1, 5) gives 1, 2, 3, 4. The end value is never included.',fix:'for i in range(1, 6):'},
+ {goal:'It should add one year to the age the user types. It crashes with a TypeError.',code:['age = input("Your age: ")','next_year = age + 1','print(next_year)'],a:1,
+  hint:'What type does input() always give back?',why:'input() returns text. Python will not add the number 1 to text. Convert first.',fix:'next_year = int(age) + 1'},
+ {goal:'It should print "pass" for a score of exactly 50. Python refuses to run it.',code:['score = 50','if score = 50:','    print("pass")'],a:1,
+  hint:'One symbol stores a value. A different one compares two values.',why:'A single = stores a value. To compare, use ==.',fix:'if score == 50:'},
+ {goal:'It should print the basket total once: 20. It prints three numbers.',code:['total = 0','for price in [4, 6, 10]:','    total = total + price','    print(total)'],a:3,
+  hint:'Which lines belong to the loop? Look at the indentation.',why:'The print is indented, so it runs inside the loop, once per price. Move it back to the left edge.',fix:'print(total)'},
+ {goal:'It should print the average of three marks: 78.33. It prints 78.',code:['marks = [70, 80, 85]','total = 70 + 80 + 85','average = total // len(marks)','print(average)'],a:2,
+  hint:'Python has two division symbols. One of them throws the fraction away.',why:'// is whole-number division and drops the fraction. Use / to keep it.',fix:'average = total / len(marks)'},
+ {goal:'It should print the last name in the list. It crashes with an IndexError.',code:['names = ["Aisha", "Omar", "Sara"]','last = names[3]','print(last)'],a:1,
+  hint:'What index does the first item have?',why:'Indexes start at 0, so three items have indexes 0, 1 and 2. There is no index 3.',fix:'last = names[2]'}
+];
+const res=[];let qi=0,tries=0,hinted=false,solved=false;
+function seg(){$('#seg').innerHTML=Q.map((_,i)=>'<i class="'+(res[i]?(res[i]==='first'?'ok':'help'):'')+(i===qi?' cur':'')+'"></i>').join('');}
+function fb(c,l,h){const f=$('#fb');f.className='fb on '+c;f.innerHTML='<b class="l">'+l+'</b>'+h;}
+function show(){seg();if(qi>=Q.length){const f=res.filter(r=>r==='first').length;
+    $('#card').innerHTML='<div class="sum"><h2>All six found</h2><p>'+f+' of 6 on the first click, with no hint.</p><div class="ctl"><button class="btn" id="again">Play again</button><a class="btn" href="./" style="text-decoration:none">All samples</a></div></div>';
+    $('#again').onclick=()=>{res.length=0;qi=0;show();};return;}
+  const q=Q[qi];tries=0;hinted=false;solved=false;
+  $('#card').innerHTML='<div class="kick">Program '+(qi+1)+' of '+Q.length+'</div><p class="q">Which line is the bug?</p><p class="goal">'+esc(q.goal)+'</p>'+
+    '<div class="lines" id="lines">'+q.code.map((l,i)=>'<button data-i="'+i+'"><i>'+(i+1)+'</i><span>'+hl(l)+'</span></button>').join('')+'</div>'+
+    '<div class="fb" id="fb"></div><div class="ctl"><button class="btn" id="hint">Hint</button><button class="btn p" id="next" hidden>'+(qi===Q.length-1?'See result →':'Next program →')+'</button></div>';
+  document.querySelectorAll('#lines button').forEach(b=>b.onclick=()=>{if(solved)return;const i=+b.dataset.i;
+    if(i===q.a){solved=true;b.classList.add('right');res[qi]=(tries===0&&!hinted)?'first':'help';document.querySelectorAll('#lines button').forEach(x=>x.disabled=true);
+      fb('y','Found it',esc(q.why)+' Fixed line: <code>'+esc(q.fix)+'</code>');$('#hint').hidden=true;$('#next').hidden=false;$('#next').focus();seg();}
+    else{tries++;b.classList.add('wrong');b.disabled=true;fb('n','Not that line','Line '+(i+1)+' does what it should. '+(tries>=2?esc(q.hint):'Read what the program is meant to do and try again.'));}});
+  $('#hint').onclick=()=>{hinted=true;fb('h','Hint',esc(q.hint));};
+  $('#next').onclick=()=>{qi++;show();};}
+window._bug={Q,get qi(){return qi}};
+show();
+}
+</script>
+</body></html>

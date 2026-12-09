@@ -1,11 +1,58 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Interactive teaching samples — Ayman R. Mohammed</title>
+<meta name="description" content="Original interactive programming examples that run in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
 <style>
-body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#102A33;color:#fff;font:400 18px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:24px}
-main{max-width:560px;text-align:center}
-small{display:block;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#7FD3EE;margin-bottom:10px}
-h1{margin:0 0 12px;font-size:34px;line-height:1.15}
-p{margin:0;color:#C5D8DF}
+:root{--ink:#102A33;--ink2:#3E5660;--mut:#63767E;--line:#DCE4E7;--bg:#F8FAFB;--teal:#2A9BC4;--teal2:#7FD3EE;--vio:#7B61D9;--amb:#A87700;--grn:#1F8A5B;
+--sans:"Fira Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"Fira Code",Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{font-size:18px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.band{background:var(--ink);color:#fff;background-image:radial-gradient(900px 300px at 85% -10%,rgba(42,155,196,.35),transparent 60%),radial-gradient(600px 260px at 10% 120%,rgba(123,97,217,.25),transparent 60%)}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+.band .wrap{padding-top:44px;padding-bottom:38px}
+.kick{font:700 .8rem var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--teal2)}
+h1{font-size:2.5rem;line-height:1.08;margin:8px 0 12px;font-weight:800;letter-spacing:-.02em;text-wrap:balance}
+h1 span{color:var(--teal2)}
+.lead{color:#C5D8DF;max-width:640px;margin:0;font-size:1.05rem}
+main.wrap{padding-top:30px;padding-bottom:50px}
+.how{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 22px;margin-bottom:26px;display:flex;gap:10px 28px;flex-wrap:wrap;align-items:center}
+.how b{font-weight:700}
+.how span{color:var(--ink2);font-size:.95rem}
+h2{margin:0 0 14px;font-size:1.35rem;font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.card{--ac:var(--teal);display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px 18px 24px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s}
+.card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--ac)}
+.card:hover,.card:focus-visible{transform:translateY(-3px);box-shadow:0 14px 30px rgba(16,42,51,.12);border-color:var(--ac);outline:none}
+.card .tag{font:600 .8rem var(--mono);color:var(--ac);letter-spacing:.04em}
+.card .nm{font-weight:700;font-size:1.15rem;line-height:1.25}
+.card .ds{color:var(--ink2);font-size:.95rem;flex:1}
+.card .go{font-weight:700;color:var(--ac);font-size:.95rem;margin-top:4px}
+.vio{--ac:var(--vio)}.amb{--ac:var(--amb)}.grn{--ac:var(--grn)}
+footer{color:var(--mut);font-size:.88rem;border-top:1px solid var(--line);padding:18px 0 40px}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:2rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
-<body><main><small>Ayman R. Mohammed</small><h1>New samples are on the way</h1><p>This page is being rebuilt with original teaching examples. Please check back soon.</p></main></body></html>
+<body>
+<header class="band"><div class="wrap">
+  <div class="kick">Ayman R. Mohammed · Hamad Bin Khalifa University</div>
+  <h1>Interactive <span>teaching samples</span></h1>
+  <p class="lead">Four short examples of how I teach programming: the student predicts, clicks, and watches the idea happen. Everything runs in the browser, with nothing to install.</p>
+</div></header>
+
+<main class="wrap">
+  <div class="how"><b>How to use these</b><span>Each one takes about two minutes.</span><span>Click the buttons on the page: nothing here is a static slide.</span></div>
+  <h2>Samples</h2>
+  <div class="grid">
+    <a class="card" href="draw-a-face.html"><span class="tag">FIRST LESSON · WHY CODE MUST BE EXACT</span><span class="nm">Tell the machine to draw a face</span><span class="ds">Give vague instructions and watch a plotter follow them literally. Then give exact ones.</span><span class="go">Open →</span></a>
+    <a class="card vio" href="trace-a-loop.html"><span class="tag">PYTHON · LOOPS AND VARIABLES</span><span class="nm">Trace a loop, line by line</span><span class="ds">Guess what three small programs print, then run them one line at a time and watch memory change.</span><span class="go">Open →</span></a>
+    <a class="card amb" href="find-the-bug.html"><span class="tag">PYTHON · DEBUGGING</span><span class="nm">Find the bug</span><span class="ds">Six short programs, one faulty line each. A wrong click gets a hint, never the answer.</span><span class="go">Open →</span></a>
+    <a class="card grn" href="sort-it.html"><span class="tag">ALGORITHMS · SORTING</span><span class="nm">Watch a sort happen</span><span class="ds">Bubble, selection and insertion sort on the same list, step by step, with the work counted.</span><span class="go">Open →</span></a>
+  </div>
+</main>
+
+<footer><div class="wrap">All examples on this site are original work by Ayman R. Mohammed, built from general programming concepts. Each page is a single self-contained file.</div></footer>
+</body></html>
